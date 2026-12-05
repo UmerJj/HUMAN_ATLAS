@@ -5,6 +5,7 @@ const { app, BrowserWindow, protocol, net, shell, Menu, session } = require('ele
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const fs = require('node:fs');
+const { initAutoUpdates } = require('./updater');
 
 const ROOT = path.join(__dirname, '..');
 const CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/';
@@ -23,6 +24,12 @@ const CSP = [
 ].join('; ');
 
 const isWebUrl = (url) => { try { return ['http:', 'https:'].includes(new URL(url).protocol); } catch { return false; } };
+
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => {
+  const win = BrowserWindow.getAllWindows().find((w) => w.isVisible());
+  if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+});
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
@@ -122,6 +129,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
   createWindow(createSplash());
+  initAutoUpdates();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 

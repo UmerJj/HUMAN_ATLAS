@@ -8,16 +8,18 @@
   "scripts": {
     "start": "npx --yes serve@14 -l 3000 .",
     "app": "node electron/vendor-three.js && electron .",
-    "dist": "node electron/vendor-three.js && electron-builder --win portable",
-    "dist:installer": "node electron/vendor-three.js && electron-builder --win nsis",
-    "splash": "electron electron/make-splash.js"
+    "splash": "electron electron/make-splash.js",
+    "dist": "node electron/vendor-three.js && electron-builder --win nsis --publish never",
+    "dist:portable": "node electron/vendor-three.js && electron-builder --win portable --publish never",
+    "release": "node electron/vendor-three.js && electron-builder --win nsis --publish always"
   },
   "dependencies": {
-    "three": "0.170.0"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "electron": "^45.6.1",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "three": "^0.170.0"
   },
   "build": {
     "appId": "com.somatlas.app",
@@ -37,7 +39,7 @@
     },
     "win": {
       "target": [
-        "portable"
+        "nsis"
       ],
       "signAndEditExecutable": false
     },
@@ -46,12 +48,30 @@
       "splashImage": "build/splash.bmp"
     },
     "nsis": {
-      "artifactName": "Somatlas-${version}-setup.exe",
+      "artifactName": "Somatlas-Setup-${version}.${ext}",
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Somatlas",
+      "uninstallDisplayName": "Somatlas",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "UmerJj",
+        "repo": "HUMAN_ATLAS",
+        "releaseType": "draft"
+      }
+    ]
   },
   "allowScripts": {
     "electron@45.6.1": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/UmerJj/HUMAN_ATLAS.git"
   }
 }

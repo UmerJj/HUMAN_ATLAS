@@ -39,16 +39,34 @@ Opening `index.html` by double-clicking won't work, because browsers block loadi
 
 ## Desktop app (Windows)
 
-Somatlas can also run as a standalone Windows application that works offline.
+Somatlas also runs as an installable Windows app that works offline and updates itself.
 
 ```sh
-npm install                  # once
-npm run app                  # run it as a desktop window
-npm run dist                 # build dist/Somatlas-1.0.0-portable.exe (single file, no install)
-npm run dist:installer       # or build a regular setup installer
+npm install              # once
+npm run app              # run it as a desktop window while developing
+npm run dist             # build the installer: dist/Somatlas-Setup-<version>.exe
+npm run dist:portable    # or a single portable .exe (no install, no auto-update)
 ```
 
-The desktop wrapper lives in `electron/`. Three.js is bundled into the app, so no internet connection is needed. The `.exe` is not code-signed, so Windows SmartScreen may show a warning the first time (choose *More info → Run anyway*).
+Copy `Somatlas-Setup-<version>.exe` to any Windows PC and run it. It asks where to install and adds Start-menu and desktop shortcuts. Uninstall it from *Settings → Apps*.
+
+### Publishing an update
+
+Installed copies check this repository's **GitHub Releases** at startup and every 4 hours. When a newer version is there, they download it in the background, verify its SHA-512 checksum and offer to restart. If the user picks *Later*, it installs when they close the app.
+
+To ship an update:
+
+1. Make your changes and raise `"version"` in `package.json` (e.g. 1.0.0 → 1.0.1). Installed copies only update to a **higher** version.
+2. Set a GitHub token for this session (a fine-grained token with *Contents: read and write* on this repository):
+   ```powershell
+   $env:GH_TOKEN = "<your token>"
+   ```
+3. Run `npm run release`. This builds the installer and uploads it, with `latest.yml` and the `.blockmap`, to a draft GitHub release.
+4. Open the repository's *Releases* page and click **Publish release**. Installed copies pick it up from then on.
+
+Without a token, run `npm run dist` and upload `Somatlas-Setup-<version>.exe`, `Somatlas-Setup-<version>.exe.blockmap` and `latest.yml` from `dist/` to a new release tagged `v<version>` by hand.
+
+The desktop wrapper lives in `electron/`. Three.js is bundled into the app, so no internet connection is needed except for updates. The installer isn't code-signed, so Windows SmartScreen may warn the first time (choose *More info → Run anyway*).
 
 ## Make it yours
 
