@@ -51,8 +51,34 @@ function registerAppProtocol() {
   });
 }
 
-function createWindow() {
+// A small splash window that appears the moment the app starts, so there's
+// immediate feedback while the main window and the 3D scene get ready.
+function createSplash() {
+  const splash = new BrowserWindow({
+    width: 480,
+    height: 300,
+    frame: false,
+    resizable: false,
+    movable: true,
+    center: true,
+    skipTaskbar: false,
+    alwaysOnTop: true,
+    backgroundColor: '#0c0e10',
+    title: 'Somatlas',
+    show: false,
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, javascript: false },
+  });
+  splash.once('ready-to-show', () => splash.show());
+  splash.loadFile(path.join(__dirname, 'splash.html'));
+  return splash;
+}
+
+const MIN_SPLASH_MS = 1200; // long enough to read, short enough not to get in the way
+
+function createWindow(splash) {
+  const shownAt = Date.now();
   const win = new BrowserWindow({
+    show: false,
     width: 1400,
     height: 900,
     minWidth: 800,
@@ -74,6 +100,18 @@ function createWindow() {
     if (isWebUrl(url)) shell.openExternal(url); // never hand file:, ms-*: or other schemes to the OS
   });
 
+  // Swap the splash for the main window once it has painted (the page then
+  // shows its own progress bar while the anatomy streams in).
+  win.once('ready-to-show', () => {
+    const wait = Math.max(0, MIN_SPLASH_MS - (Date.now() - shownAt));
+    setTimeout(() => {
+      win.show();
+      if (splash && !splash.isDestroyed()) splash.destroy();
+    }, wait);
+  });
+  // If the main window fails to load, never leave the splash stuck on screen.
+  win.webContents.once('did-fail-load', () => { if (splash && !splash.isDestroyed()) splash.destroy(); win.show(); });
+
   win.loadURL('app://atlas/index.html');
 }
 
@@ -83,7 +121,7 @@ app.whenReady().then(() => {
   // The atlas needs no camera, microphone, location, notifications, etc.
   session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
-  createWindow();
+  createWindow(createSplash());
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 

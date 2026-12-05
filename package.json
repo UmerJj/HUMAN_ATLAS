@@ -9,7 +9,8 @@
     "start": "npx --yes serve@14 -l 3000 .",
     "app": "node electron/vendor-three.js && electron .",
     "dist": "node electron/vendor-three.js && electron-builder --win portable",
-    "dist:installer": "node electron/vendor-three.js && electron-builder --win nsis"
+    "dist:installer": "node electron/vendor-three.js && electron-builder --win nsis",
+    "splash": "electron electron/make-splash.js"
   },
   "dependencies": {
     "three": "0.170.0"
@@ -41,7 +42,8 @@
       "signAndEditExecutable": false
     },
     "portable": {
-      "artifactName": "Somatlas-${version}-portable.exe"
+      "artifactName": "Somatlas-${version}-portable.exe",
+      "splashImage": "build/splash.bmp"
     },
     "nsis": {
       "artifactName": "Somatlas-${version}-setup.exe",
