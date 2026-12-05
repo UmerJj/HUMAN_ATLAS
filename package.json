@@ -2,8 +2,54 @@
   "name": "somatlas",
   "version": "1.0.0",
   "private": true,
-  "description": "Somatlas: an interactive 3D human anatomy atlas in the browser",
+  "description": "Somatlas: an interactive 3D human anatomy atlas",
+  "author": "Umer Jawad",
+  "main": "electron/main.js",
   "scripts": {
-    "start": "npx --yes serve@14 -l 3000 ."
+    "start": "npx --yes serve@14 -l 3000 .",
+    "app": "node electron/vendor-three.js && electron .",
+    "dist": "node electron/vendor-three.js && electron-builder --win portable",
+    "dist:installer": "node electron/vendor-three.js && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.somatlas.app",
+    "productName": "Somatlas",
+    "files": [
+      "index.html",
+      "app.js",
+      "config.js",
+      "models/**",
+      "vendor/**",
+      "electron/**",
+      "ATTRIBUTION.md",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Somatlas-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "Somatlas-${version}-setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "allowScripts": {
+    "electron@45.6.1": true
   }
 }

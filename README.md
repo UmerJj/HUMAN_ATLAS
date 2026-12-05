@@ -37,6 +37,19 @@ python3 -m http.server 3000
 
 Opening `index.html` by double-clicking won't work, because browsers block loading the model files from `file://`. Use one of the commands above.
 
+## Desktop app (Windows)
+
+Somatlas can also run as a standalone Windows application that works offline.
+
+```sh
+npm install                  # once
+npm run app                  # run it as a desktop window
+npm run dist                 # build dist/Somatlas-1.0.0-portable.exe (single file, no install)
+npm run dist:installer       # or build a regular setup installer
+```
+
+The desktop wrapper lives in `electron/`. Three.js is bundled into the app, so no internet connection is needed. The `.exe` is not code-signed, so Windows SmartScreen may show a warning the first time (choose *More info → Run anyway*).
+
 ## Make it yours
 
 Almost everything personal lives in **`config.js`**:
